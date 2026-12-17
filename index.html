@@ -34,9 +34,21 @@
       --gbc-grid: rgba(24, 24, 27, 0.045);
     }
 
-    /* Eerie Orange Gaslight & Ember Mode (Spin 3+ Haunted override or Haunted faction) */
-    body.haunted-shift,
+    /* Normal light orange palette for Haunted characters in Fair / Neutral Mode */
     body.faction-Haunted {
+      --gbc-bg: #fff7ed;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #ffedd5;
+      --gbc-ink: #431407;
+      --gbc-muted: #9a3412;
+      --gbc-primary: #ea580c;
+      --gbc-primary-dark: #9a3412;
+      --gbc-secondary: #f97316;
+      --gbc-secondary-dark: #c2410c;
+    }
+
+    /* Eerie Orange Gaslight & Ember Mode (ONLY for Spin 3+ Victor override) */
+    body.haunted-shift {
       --gbc-bg: #140a04;
       --gbc-surface: #221208;
       --gbc-surface-alt: #311a0c;
@@ -730,7 +742,7 @@
       ];
 
       /***********************************************************************
-       * SAFE STORAGE & AUDIO HELPERS
+       * SAFE STORAGE & AUDIO HELPERS (WITH iOS SAFARI UNLOCK)
        ***********************************************************************/
       const STORAGE_KEY = "folkedex_gbc_state_v22";
       let memoryFallback = null;
@@ -805,15 +817,48 @@
       }
 
       let audioCtx = null;
+      let audioUnlocked = false;
+
+      function getAudioContext() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        return audioCtx;
+      }
+
+      function unlockAudio() {
+        if (audioUnlocked) {
+          try {
+            const ctx = getAudioContext();
+            if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+          } catch (_err) {}
+          return;
+        }
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          const buffer = ctx.createBuffer(1, 1, 22050);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ctx.destination);
+          source.start(0);
+          audioUnlocked = true;
+        } catch (_err) {}
+      }
+
+      // Prime audio on first user gesture for iOS Safari
+      ["touchstart", "touchend", "click"].forEach((evt) => {
+        window.addEventListener(evt, unlockAudio, { once: true, passive: true });
+      });
 
       function ensureAudio() {
         if (state.muted) return null;
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return null;
-          if (!audioCtx) audioCtx = new AC();
-          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-          return audioCtx;
+          const ctx = getAudioContext();
+          if (!ctx) return null;
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
         } catch (_err) {
           return null;
         }
@@ -839,6 +884,8 @@
       }
 
       function playTickSound(eerie) {
+        if (state.muted) return;
+        ensureAudio();
         if (eerie) {
           playChiptuneNote(260, 0.035, 0, 0.03);
           playChiptuneNote(195, 0.035, 0.015, 0.025);
@@ -848,6 +895,8 @@
       }
 
       function playCaughtFanfare() {
+        if (state.muted) return;
+        ensureAudio();
         playChiptuneNote(523.25, 0.08, 0, 0.04);
         playChiptuneNote(659.25, 0.08, 0.08, 0.04);
         playChiptuneNote(783.99, 0.08, 0.16, 0.04);
@@ -855,6 +904,8 @@
       }
 
       function playLavenderGhostChime() {
+        if (state.muted) return;
+        ensureAudio();
         playChiptuneNote(440.00, 0.14, 0, 0.045);
         playChiptuneNote(466.16, 0.14, 0.14, 0.045);
         playChiptuneNote(311.13, 0.18, 0.28, 0.045);
@@ -1192,6 +1243,7 @@
         }
 
         isSpinning = true;
+        unlockAudio();
         ensureAudio();
         btnScan.disabled = true;
         btnScanLabel.textContent = "WAIT...";
@@ -1307,6 +1359,12 @@
         state.muted = !state.muted;
         saveState();
         updateUI();
+        if (!state.muted) {
+          unlockAudio();
+          ensureAudio();
+          playChiptuneNote(587.33, 0.06, 0, 0.04);
+          playChiptuneNote(880.00, 0.09, 0.06, 0.04);
+        }
         showToast(state.muted ? "SOUND OFF" : "SOUND ON");
       });
 
