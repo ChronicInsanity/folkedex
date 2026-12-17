@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FOLK-EDEX | Game Boy Color Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Press Start 2P"', '"Courier New"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --gbc-bg: #f8f8f0;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #f1f0e8;
+      --gbc-ink: #18181b;
+      --gbc-muted: #52525b;
+      --gbc-primary: #cc0000;
+      --gbc-primary-dark: #991b1b;
+      --gbc-secondary: #2563eb;
+      --gbc-secondary-dark: #1e40af;
+      --gbc-accent: #facc15;
+      --gbc-grid: rgba(24, 24, 27, 0.045);
+    }
+
+    /* Eerie Orange Gaslight & Ember Mode (Spin 3+ Haunted override or Haunted faction) */
+    body.haunted-shift,
+    body.faction-Haunted {
+      --gbc-bg: #140a04;
+      --gbc-surface: #221208;
+      --gbc-surface-alt: #311a0c;
+      --gbc-ink: #fb923c;
+      --gbc-muted: #fdba74;
+      --gbc-primary: #ea580c;
+      --gbc-primary-dark: #9a3412;
+      --gbc-secondary: #f97316;
+      --gbc-secondary-dark: #c2410c;
+      --gbc-accent: #fde047;
+      --gbc-grid: rgba(249, 115, 22, 0.08);
+    }
+
+    /* Per-Character Faction Palettes */
+    body.faction-Myth {
+      --gbc-bg: #fef2f2;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #fee2e2;
+      --gbc-ink: #450a0a;
+      --gbc-muted: #991b1b;
+      --gbc-primary: #c81e1e;
+      --gbc-primary-dark: #991b1b;
+      --gbc-secondary: #dc2626;
+      --gbc-secondary-dark: #7f1d1d;
+    }
+
+    body.faction-Folklore {
+      --gbc-bg: #f0fdf4;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #dcfce7;
+      --gbc-ink: #052e16;
+      --gbc-muted: #166534;
+      --gbc-primary: #15803d;
+      --gbc-primary-dark: #166534;
+      --gbc-secondary: #16a34a;
+      --gbc-secondary-dark: #14532d;
+    }
+
+    body.faction-Fae {
+      --gbc-bg: #fefce8;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #fef9c3;
+      --gbc-ink: #422006;
+      --gbc-muted: #854d0e;
+      --gbc-primary: #ca8a04;
+      --gbc-primary-dark: #854d0e;
+      --gbc-secondary: #eab308;
+      --gbc-secondary-dark: #a16207;
+    }
+
+    body.faction-History {
+      --gbc-bg: #eff6ff;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #dbeafe;
+      --gbc-ink: #172554;
+      --gbc-muted: #1e3a8a;
+      --gbc-primary: #1d4ed8;
+      --gbc-primary-dark: #1e3a8a;
+      --gbc-secondary: #2563eb;
+      --gbc-secondary-dark: #1e40af;
+    }
+
+    body.faction-Religion {
+      --gbc-bg: #eef2ff;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #e0e7ff;
+      --gbc-ink: #1e1b4b;
+      --gbc-muted: #312e81;
+      --gbc-primary: #4338ca;
+      --gbc-primary-dark: #312e81;
+      --gbc-secondary: #4f46e5;
+      --gbc-secondary-dark: #3730a3;
+    }
+
+    body.faction-Misremembered {
+      --gbc-bg: #faf5ff;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #f3e8ff;
+      --gbc-ink: #3b0764;
+      --gbc-muted: #581c87;
+      --gbc-primary: #7e22ce;
+      --gbc-primary-dark: #581c87;
+      --gbc-secondary: #9333ea;
+      --gbc-secondary-dark: #6b21a8;
+    }
+
+    body.faction-Court {
+      --gbc-bg: #fdf8f3;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #f5e6d3;
+      --gbc-ink: #2c1205;
+      --gbc-muted: #451a03;
+      --gbc-primary: #78350f;
+      --gbc-primary-dark: #451a03;
+      --gbc-secondary: #92400e;
+      --gbc-secondary-dark: #451a03;
+    }
+
+    body.faction-Rainbow {
+      --gbc-bg: #f8f8f0;
+      --gbc-surface: #ffffff;
+      --gbc-surface-alt: #f1f0e8;
+      --gbc-ink: #18181b;
+      --gbc-muted: #52525b;
+      --gbc-primary: #c81e1e;
+      --gbc-primary-dark: #7e22ce;
+      --gbc-secondary: #2563eb;
+      --gbc-secondary-dark: #15803d;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #111113;
+      font-family: "Press Start 2P", "Courier New", monospace;
+      overflow-x: hidden;
+    }
+
+    .gbc-screen {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      min-height: 100dvh;
+      background-color: var(--gbc-bg);
+      color: var(--gbc-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    @media (min-width: 520px) {
+      .gbc-screen {
+        height: min(920px, calc(100dvh - 20px));
+        min-height: 540px;
+        border: 4px solid #27272a;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    .gbc-pixel-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-image:
+        linear-gradient(to right, var(--gbc-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--gbc-grid) 1px, transparent 1px);
+      background-size: 3px 3px;
+    }
+
+    .pkmn-box {
+      background-color: var(--gbc-surface);
+      color: var(--gbc-ink);
+      border: 3px solid var(--gbc-ink);
+      box-shadow:
+        inset 0 0 0 2px var(--gbc-surface),
+        inset 0 0 0 4px var(--gbc-ink);
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .dex-divider {
+      height: 3px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--gbc-ink) 0px,
+        var(--gbc-ink) 6px,
+        transparent 6px,
+        transparent 10px
+      );
+      opacity: 0.45;
+    }
+
+    .gbc-header,
+    body.faction-Rainbow .gbc-header,
+    .badge-rainbow {
+      background: linear-gradient(
+        90deg,
+        #dc2626,
+        #ea580c,
+        #ca8a04,
+        #15803d,
+        #1d4ed8,
+        #4338ca,
+        #7e22ce,
+        #dc2626
+      );
+      background-size: 300% 100%;
+      animation: rainbowShift 4.5s linear infinite;
+      color: #ffffff;
+    }
+
+    .gbc-header:not(.rainbow-active) {
+      animation: none;
+      background: var(--gbc-primary);
+    }
+
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .gbc-btn {
+      border: 3px solid var(--gbc-ink);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, opacity 0.15s ease;
+    }
+
+    .gbc-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--gbc-ink) !important;
+    }
+
+    .gbc-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pkmn-cursor {
+      display: inline-block;
+      animation: blinkStep 0.85s steps(1, end) infinite;
+    }
+
+    @keyframes blinkStep {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .pkmn-arrow-down {
+      display: inline-block;
+      animation: bounceArrow 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes bounceArrow {
+      from { transform: translateY(0); }
+      to { transform: translateY(3px); }
+    }
+
+    .missingno-glitch {
+      animation: missingNoFlash 0.38s steps(2, end) 2;
+    }
+
+    @keyframes missingNoFlash {
+      0% { filter: invert(1) contrast(1.8); transform: translateX(-3px); }
+      50% { filter: hue-rotate(45deg) contrast(1.5); transform: translateX(3px); }
+      100% { filter: none; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="flex items-stretch sm:items-center justify-center sm:p-2.5 min-h-dvh">
+  <main id="lcdScreen" class="gbc-screen select-none">
+    <div class="gbc-pixel-grid"></div>
+
+    <!-- 1. TOP HEADER BAR -->
+    <header id="gbcHeader" class="gbc-header relative z-20 px-3 py-2.5 border-b-4 border-[var(--gbc-ink)] flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Pixel-Art Victor Frankenstein Crest Emblem -->
+        <svg id="frankensteinCrest" width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges" class="shrink-0" aria-label="Victor Frankenstein Emblem">
+          <rect x="0" y="10" width="2" height="2" fill="#facc15" />
+          <rect x="14" y="10" width="2" height="2" fill="#facc15" />
+          <rect x="3" y="2" width="10" height="12" fill="#18181b" />
+          <rect x="4" y="3" width="8" height="10" fill="#fef08a" />
+          <rect x="3" y="2" width="10" height="3" fill="#18181b" />
+          <rect x="4" y="5" width="8" height="1" fill="#dc2626" />
+          <rect x="5" y="4" width="1" height="3" fill="#dc2626" />
+          <rect x="8" y="4" width="1" height="3" fill="#dc2626" />
+          <rect x="10" y="4" width="1" height="3" fill="#dc2626" />
+          <rect x="8" y="7" width="2" height="2" fill="#2563eb" />
+          <rect x="7" y="9" width="2" height="2" fill="#2563eb" />
+          <rect x="8" y="11" width="1" height="1" fill="#2563eb" />
+        </svg>
+
+        <div class="min-w-0">
+          <div class="text-xs font-bold tracking-wider leading-none truncate">FOLK-EDEX</div>
+          <div id="statusLeft" class="text-[8px] opacity-90 mt-1 truncate">FOLK-EDEX</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="btnMuteAudio"
+          type="button"
+          class="gbc-btn px-2 py-1.5 text-[8px] font-bold bg-[var(--gbc-surface)] text-[var(--gbc-ink)] cursor-pointer"
+          style="box-shadow: 2px 2px 0 var(--gbc-ink);"
+          title="Toggle Chiptune Audio"
+        >
+          SFX:ON
+        </button>
+        <div id="entryNum" class="text-[9px] font-bold bg-black/25 px-2 py-1 border-2 border-white/40">
+          No.---
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN SCREEN CONTENT -->
+    <section class="relative z-10 flex-1 overflow-y-auto px-3.5 py-3.5 flex flex-col">
+
+      <!-- A. IDLE / READY SCREEN -->
+      <div id="stateIdle" class="space-y-3.5 my-auto">
+        <div id="idleBanner" class="bg-[var(--gbc-secondary)] text-white border-3 border-[var(--gbc-ink)] px-3 py-2.5 text-center text-[10px] font-bold tracking-wider" style="border-width: 3px; box-shadow: 3px 3px 0 rgba(0,0,0,0.2);">
+          FOLKLORE FIELD ARCHIVE
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[var(--gbc-surface)] border-[3px] border-[var(--gbc-ink)] px-3 py-2.5" style="box-shadow: 2px 2px 0 rgba(0,0,0,0.16);">
+            <div class="text-[8px] opacity-75 mb-1.5">SEEN</div>
+            <div id="statCaught" class="text-base font-bold">0</div>
+          </div>
+          <div class="bg-[var(--gbc-surface)] border-[3px] border-[var(--gbc-ink)] px-3 py-2.5" style="box-shadow: 2px 2px 0 rgba(0,0,0,0.16);">
+            <div class="text-[8px] opacity-75 mb-1.5">REMAINING</div>
+            <div id="statRemaining" class="text-base font-bold">???</div>
+          </div>
+        </div>
+
+        <div class="pkmn-box p-3.5 text-[10px] leading-[1.8]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold">▶ FIELD INSTRUCTIONS</span>
+            <span class="pkmn-arrow-down text-xs">▼</span>
+          </div>
+          <p>
+            Press <strong class="underline">SCAN</strong> to locate a character in the show. Each person appears only once per device—record a fun Pokédex-style tidbit when found!
+          </p>
+        </div>
+      </div>
+
+      <!-- B. SPINNING SCREEN -->
+      <div id="stateSpinning" class="hidden space-y-4 my-auto">
+        <div class="flex items-center justify-between text-[9px] font-bold">
+          <span>SCANNING AREA...</span>
+          <span id="spinTickStatus">SEARCH</span>
+        </div>
+
+        <div class="bg-[var(--gbc-surface)] border-4 border-[var(--gbc-ink)] px-3 py-5 text-center" style="box-shadow: inset 0 0 0 3px var(--gbc-surface-alt), 4px 4px 0 rgba(0,0,0,0.2);">
+          <div class="text-[8px] opacity-70 mb-2">TARGET SIGNAL</div>
+          <div id="rouletteName" class="text-sm font-bold min-h-[40px] flex items-center justify-center break-words leading-snug">
+            ???
+          </div>
+        </div>
+
+        <div class="w-full h-3.5 bg-[var(--gbc-surface-alt)] border-[3px] border-[var(--gbc-ink)] overflow-hidden">
+          <div id="progressBar" class="h-full w-0 bg-[var(--gbc-secondary)] transition-all duration-75"></div>
+        </div>
+      </div>
+
+      <!-- C. LANDED CHARACTER & ENTRY FORM -->
+      <div id="stateResult" class="hidden space-y-3">
+        <div class="bg-[var(--gbc-surface)] border-[3px] border-[var(--gbc-ink)] px-3 py-2.5" style="box-shadow: 3px 3px 0 rgba(0,0,0,0.16);">
+          <div class="flex items-center justify-between text-[8px] mb-1.5 gap-2">
+            <span id="resultCategory" class="px-1.5 py-0.5 font-bold border-2 border-[var(--gbc-ink)] uppercase">FOLKLORE</span>
+            <span class="opacity-70 shrink-0">HT ???  WT ???</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="pkmn-cursor text-xs pt-0.5">▶</span>
+            <h2 id="resultName" class="text-xs sm:text-sm font-bold leading-snug break-words">
+              CHARACTER NAME
+            </h2>
+          </div>
+        </div>
+
+        <div class="dex-divider"></div>
+
+        <div class="pkmn-box p-3 text-[10px] leading-[1.75]">
+          <div id="promptLabel" class="text-[8px] font-bold uppercase underline mb-1.5">
+            POKÉDEX QUERY:
+          </div>
+          <p id="resultPrompt">Prompt text goes here.</p>
+        </div>
+
+        <div class="space-y-2">
+          <textarea
+            id="observationInput"
+            rows="3"
+            class="w-full bg-[var(--gbc-surface)] text-[var(--gbc-ink)] border-[3px] border-[var(--gbc-ink)] p-2.5 text-[10px] leading-[1.65] focus:outline-none focus:ring-2 focus:ring-[var(--gbc-secondary)] resize-none"
+            placeholder="Write an inconsequential fun fact for the Folk-edex..."
+          ></textarea>
+
+          <button
+            id="btnLogEntry"
+            type="button"
+            class="gbc-btn w-full py-3 px-3 bg-[var(--gbc-primary)] text-white text-[10px] font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+            style="box-shadow: 3px 3px 0 var(--gbc-ink);"
+          >
+            <span>▶</span>
+            <span>REGISTER DATA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- D. ALL COMPLETE / RETURN TO VICTOR SCREEN -->
+      <div id="stateComplete" class="hidden space-y-3 my-auto">
+        <div id="completeTitle" class="bg-[var(--gbc-secondary)] text-white border-[3px] border-[var(--gbc-ink)] px-3 py-2.5 text-center text-[10px] font-bold tracking-wider" style="box-shadow: 3px 3px 0 rgba(0,0,0,0.2);">
+          POKÉDEX COMPLETE!
+        </div>
+
+        <div class="pkmn-box p-3.5 text-[10px] leading-[1.8] space-y-3">
+          <p id="completeMessage">
+            All folklore entries have been recorded.
+          </p>
+
+          <div id="victorDirective" class="hidden bg-red-600 text-white border-[3px] border-zinc-950 p-3 text-[9px] leading-[1.7]" style="box-shadow: 3px 3px 0 #09090b;">
+            <div class="font-bold underline mb-1.5">! VICTOR FRANKENSTEIN DIRECTIVE !</div>
+            RETURN THIS DEVICE TO VICTOR FRANKENSTEIN IMMEDIATELY TO GIVE HIM YOUR RESULTS!
+          </div>
+
+          <div class="pt-2 border-t-2 border-[var(--gbc-ink)] flex items-center justify-between text-[8px] font-bold">
+            <span id="completeFooter">END OF DATA</span>
+            <span class="pkmn-arrow-down text-xs">▼</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- E. DEX LOG VIEW -->
+      <div id="stateDexLog" class="hidden space-y-2 h-full flex flex-col">
+        <div class="flex items-center justify-between bg-zinc-900 text-white px-2.5 py-2 text-[9px] font-bold shrink-0">
+          <span>CAUGHT FOLKLORE</span>
+          <button id="btnCloseLog" type="button" class="text-amber-300 underline cursor-pointer">
+            [BACK]
+          </button>
+        </div>
+
+        <div id="entriesList" class="flex-1 overflow-y-auto space-y-2.5 pr-0.5">
+          <p class="text-[9px] text-center py-8 opacity-75">NO DATA RECORDED YET.</p>
+        </div>
+
+        <div id="logFooterReminder" class="hidden bg-red-600 text-white border-2 border-zinc-950 px-2.5 py-2 text-[8px] leading-relaxed text-center shrink-0">
+          RETURN TO VICTOR FRANKENSTEIN TO GIVE HIM YOUR RESULTS!
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. BOTTOM ACTION BAR -->
+    <footer class="relative z-20 bg-[var(--gbc-surface)] border-t-4 border-[var(--gbc-ink)] px-3 py-2.5 shrink-0">
+      <div class="flex items-center gap-2">
+        <button
+          id="btnToggleLog"
+          type="button"
+          class="gbc-btn px-2.5 py-3 bg-[var(--gbc-secondary)] text-white text-[9px] font-bold shrink-0 cursor-pointer"
+          style="box-shadow: 3px 3px 0 var(--gbc-ink);"
+        >
+          DEX (<span id="logPillCount">0</span>)
+        </button>
+
+        <button
+          id="btnScan"
+          type="button"
+          class="gbc-btn flex-1 py-3 px-3 bg-[var(--gbc-primary)] text-white text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          style="box-shadow: 3px 3px 0 var(--gbc-ink);"
+        >
+          <span class="pkmn-cursor">▶</span>
+          <span id="btnScanLabel">SCAN</span>
+        </button>
+
+        <button
+          id="btnToggleSM"
+          type="button"
+          class="gbc-btn px-2.5 py-3 bg-[var(--gbc-surface-alt)] text-[var(--gbc-ink)] text-xs font-bold shrink-0 cursor-pointer"
+          style="box-shadow: 3px 3px 0 var(--gbc-ink);"
+          title="Stage Manager Mode Toggle"
+          aria-label="Stage Manager Mode Toggle"
+        >
+          ⚙
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-[8px] opacity-75 mt-2">
+        <span id="screenRemaining">LEFT: ???</span>
+        <span>COLOR VER 2.1</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- STAGE MANAGER MODAL -->
+  <div id="stageManagerPanel" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-[#f8f8f0] text-zinc-900 border-4 border-zinc-900 p-4 space-y-3 text-[9px] leading-relaxed" style="box-shadow: 6px 6px 0 #18181b;">
+      <div class="flex items-center justify-between border-b-2 border-zinc-900 pb-2">
+        <span class="font-bold">⚙ STAGE MANAGER</span>
+        <button id="btnCloseSM" type="button" class="text-red-700 font-bold underline cursor-pointer">[X]</button>
+      </div>
+
+      <div>
+        <div class="font-bold mb-1.5">SELECT SYSTEM MODE:</div>
+        <div class="space-y-2">
+          <button
+            id="btnModeFair"
+            type="button"
+            class="w-full text-left px-2.5 py-2 border-2 border-zinc-900 font-bold cursor-pointer"
+          >
+            1. TRUE FOLK-EDEX (FAIR)
+          </button>
+          <button
+            id="btnModeHaunted"
+            type="button"
+            class="w-full text-left px-2.5 py-2 border-2 border-zinc-900 font-bold cursor-pointer"
+          >
+            2. VICTOR'S ARCHIVE (BIASED)
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t-2 border-zinc-900">
+        <span id="smSpinDebug" class="font-bold text-[8px]">SPINS: 0</span>
+        <button
+          id="btnResetSession"
+          type="button"
+          class="px-2.5 py-1.5 bg-red-600 text-white border-2 border-zinc-900 font-bold text-[8px] cursor-pointer"
+        >
+          RESET SESSION
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST MESSAGE BOX -->
+  <div id="toastBox" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-150 max-w-[90vw]">
+    <div id="toastText" class="bg-zinc-900 text-white border-[3px] border-white px-3.5 py-2 text-[9px] font-bold shadow-xl whitespace-nowrap">
+      SYSTEM MESSAGE
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /***********************************************************************
+       * CHARACTER & FACTION CONFIGURATION
+       * ---------------------------------------------------------------------
+       * `enabled: true`  -> Can be selected by the spinner.
+       * `enabled: false` -> Still flashes in the wheel animation, but cannot
+       *                    be landed on.
+       *
+       * `faction` options:
+       *   "Myth" | "Folklore" | "Fae" | "Haunted" | "History" |
+       *   "Misremebered" | "Religion" | "Rainbow" | "Court"
+       ***********************************************************************/
+      const FACTION_PALETTES = {
+        Myth:             { label: "MYTH",          bg: "#c81e1e", text: "#ffffff" },
+        Folklore:         { label: "FOLKLORE",      bg: "#15803d", text: "#ffffff" },
+        Fae:              { label: "FAE",           bg: "#ca8a04", text: "#ffffff" },
+        Haunted:          { label: "HAUNTED",       bg: "#ea580c", text: "#ffffff" },
+        History:          { label: "HISTORY",       bg: "#1d4ed8", text: "#ffffff" },
+        Misremembered:    { label: "MISREMEMBERED", bg: "#4338ca", text: "#ffffff" },
+        Religion:         { label: "RELIGION",      bg: "#7e22ce", text: "#ffffff" },
+        Rainbow:          { label: "???",           bg: "#c81e1e", text: "#ffffff" },
+        Court:            { label: "COURT",         bg: "#78350f", text: "#ffffff" }
+      };
+
+      const HAUNTED_CHARACTERS_CONFIG = [
+        { name: "The Headless Horseman", faction: "Haunted", enabled: true },
+        { name: "The Hairy Hands",       faction: "Haunted", enabled: true },
+        { name: "The Black Friar",       faction: "Haunted", enabled: true },
+        { name: "Winkyn de Worde",       faction: "Haunted", enabled: true },
+        { name: "Willow the Wisp",       faction: "Haunted", enabled: true }
+      ];
+
+      const STANDARD_CHARACTERS_CONFIG = [
+        { name: "Banksy",                      faction: "Myth",           enabled: true },
+        { name: "Victor Hugo",                 faction: "History",        enabled: true },
+        { name: "Brigantia",                   faction: "Religion",       enabled: true },
+        { name: "King Arthur",                 faction: "Myth",           enabled: true },
+        { name: "Boudicca",                    faction: "History",        enabled: true },
+        { name: "Alan-a-Dale",                 faction: "Folklore",       enabled: true },
+        { name: "Maid Marian",                 faction: "Misremembered",  enabled: true },
+        { name: "Rumplestiltskin",             faction: "Fae",            enabled: true },
+        { name: "St George",                   faction: "History",        enabled: true },
+        { name: "William Tell",                faction: "Folklore",       enabled: true },
+        { name: "Prioress of Kirklees",        faction: "Religion",       enabled: true },
+        { name: "Beowulf",                     faction: "Myth",           enabled: true },
+        { name: "Ned Ludd",                    faction: "Misremembered",  enabled: true },
+        { name: "Queen Mabh",                  faction: "Fae",            enabled: true },
+        { name: "Mary Shelley",                faction: "History",        enabled: true },
+        { name: "The Well Woman",              faction: "Folklore",       enabled: true },
+        { name: "Dr Samuel Jacob Hayyim Falk", faction: "Religion",       enabled: true },
+        { name: "Queen Guinevere",             faction: "Myth",           enabled: true },
+        { name: "Guy Fawkes",                  faction: "Misremembered",  enabled: true },
+        { name: "Puck",                        faction: "Fae",            enabled: true },
+        { name: "The Left Lion",               faction: "Court",          enabled: true },
+        { name: "Spring-heeled Jack",          faction: "Folklore",       enabled: true },
+        { name: "Titania",                     faction: "Fae",            enabled: true },
+        { name: "Sheriff of Nottingham",       faction: "Misremembered",  enabled: true },
+        { name: "Morgana le Fay",              faction: "Myth",           enabled: true },
+        { name: "Friar Tuck",                  faction: "Religion",       enabled: true },
+        { name: "Will Scarlet",                faction: "History",        enabled: true },
+        { name: "Jack, The Lad",               faction: "Misremembered",  enabled: true },
+        { name: "Matilda Fitzwalter",          faction: "Misrememebred",  enabled: true },
+        { name: "Calico Jack",                 faction: "Misremembered",  enabled: true },
+        { name: "Jenny Greenteeth",            faction: "Fae",            enabled: true },
+        { name: "Mother Goose",                faction: "Fae",            enabled: true },
+        { name: "Mari Lwyd",                   faction: "Folklore",       enabled: true },
+        { name: "Dick Turpin",                 faction: "Folklore",       enabled: true },
+        { name: "George Butterworth",          faction: "History",        enabled: true },
+        { name: "Greenman",                    faction: "Religion",       enabled: true },
+        { name: "Anne Boleyn",                 faction: "History",        enabled: true },
+        { name: "Magpie",                      faction: "Fae",            enabled: true },
+        { name: "Merlin",                      faction: "Myth",           enabled: true },
+        { name: "Albina",                      faction: "Myth",           enabled: true },
+        { name: "Maiden Mother Crone",         faction: "Religion",       enabled: true },
+        { name: "May Queen",                   faction: "Religion",       enabled: true },
+        { name: "Lady of the Lake",            faction: "Myth",           enabled: true },
+        { name: "Sir Gawain",                  faction: "Misremembered",  enabled: true },
+        { name: "Oscar Wild",                  faction: "Misremembered",  enabled: true },
+        { name: "Jack O’Lantern",              faction: "Court",          enabled: true },
+        { name: "Guðrún",                      faction: "History",        enabled: true },
+        { name: "Judge Witch Hazel",           faction: "Court",          enabled: true },
+        { name: "Ash",                         faction: "Court",          enabled: true },
+        { name: "Rowan",                       faction: "Court",          enabled: true },
+        { name: "Robin Hood",                  faction: "???",            enabled: true },
+        { name: "Judge Skirwuda",              faction: "Court",          enabled: true },
+        { name: "Goodfellow",                  faction: "Fae",            enabled: true },
+        { name: "Holly",                       faction: "Court",          enabled: true },
+        { name: "Yew",                         faction: "Court",          enabled: true },
+        { name: "Robert Fitzwalter",           faction: "History",        enabled: true },
+        { name: "Victor Frankenstein",         faction: "Folklore",       enabled: true }
+      ];
+
+      const ALL_CONFIGS = [...STANDARD_CHARACTERS_CONFIG, ...HAUNTED_CHARACTERS_CONFIG];
+      const ALL_CHARACTER_NAMES = ALL_CONFIGS.map((c) => c.name);
+      const ENABLED_STANDARD_NAMES = STANDARD_CHARACTERS_CONFIG.filter((c) => c.enabled).map((c) => c.name);
+      const ENABLED_HAUNTED_NAMES = HAUNTED_CHARACTERS_CONFIG.filter((c) => c.enabled).map((c) => c.name);
+      const ENABLED_ALL_NAMES = [...ENABLED_STANDARD_NAMES, ...ENABLED_HAUNTED_NAMES];
+
+      const FACTION_MAP = {};
+      ALL_CONFIGS.forEach((c) => {
+        FACTION_MAP[c.name] = FACTION_PALETTES[c.faction] ? c.faction : "Folklore";
+      });
+
+      const ALL_FACTION_CLASSES = Object.keys(FACTION_PALETTES).map((k) => `faction-${k}`);
+
+      /***********************************************************************
+       * PROMPTS
+       ***********************************************************************/
+      const FUN_TIDBIT_PROMPTS = [
+        "If they had a ridiculous signature catchphrase or snack obsession, what would it be?",
+        "What bizarre, minor everyday inconvenience do they secretly deal with?",
+        "Which oddly specific household chore do they irrationally hate doing?",
+        "What mildly annoying sound (like loud chewing) drives them up the wall?",
+        "What is their strangely rigid system for organizing something completely trivial, like a sock drawer or spices?",
+        "Which piece of everyday technology do they treat like an untrustworthy enemy?",
+        "What minor physical clumsiness do they experience at least once a week?",
+        "What useless trivia fact do they bring up in conversation way too often?",
+        "Which side of the bed do they sleep on, and what happens if they have to sleep on the other?",
+        "What is the weirdest thing they keep in their pockets or bag, just in case?",
+        "How many alarms do they set in the morning, and what are they named?",
+        "What minor superstition do they follow?",
+        "What is their most controversial opinion about a completely normal food?",
+        "Which snack will they eat until they physically feel sick?",
+        "What bizarre food combination do they swear tastes amazing?",
+        "Which beverage order is so overly complicated that baristas visibly sigh?",
+        "What expired item has been sitting in the back of their fridge for months?",
+        "Do they blow on hot food, or just burn their tongue and suffer through it?",
+        "Which holiday candy or seasonal treat do they aggressively hoard?",
+        "What is their go-to 'I have zero groceries left' struggle meal?",
+        "If they were forced to eat only one condiment with a spoon, which one would they pick?",
+        "What is their signature awkward exit move when they want to leave a party?",
+        "Which emoji do they overuse to the point that it loses all meaning?",
+        "What is their go-to fake laugh, and when do they deploy it?",
+        "How do they react when someone waves at a person standing directly behind them?",
+        "What is their terrible, go-to dad joke?",
+        "Which celebrity or fictional character do they do a surprisingly accurate (or aggressively bad) impression of?",
+        "What small lie do they tell just to avoid making small talk?",
+        "How long does it take them to reply to a simple text message?",
+        "What is their ultimate shower-argument comeback they wish they had said years ago?",
+        "If they accidentally bump into a piece of furniture, do they apologize to it?",
+        "What terrible movie or TV show do they unironically love and defend to the death?",
+        "Which song will immediately force them to do a terrible dance, regardless of where they are?",
+        "What is their weirdest childhood crush on a fictional character?",
+        "Which fashion trend from ten years ago do they secretly wish would come back?",
+        "What would their ridiculously dramatic professional wrestling entrance song be?",
+        "Which board game are they banned from playing because they get way too competitive?",
+        "What is the most embarrassing song on their most-played playlist?",
+        "If they had a reality TV show, what would the trashy title be?",
+        "Which fictional universe would they accidentally die in within the first five minutes?",
+        "What is their most irrational fear involving a completely harmless animal?",
+        "If they were suddenly shrunk to the size of an action figure, what would they use as a weapon?",
+        "What terrible business idea do they genuinely believe could make millions?",
+        "If animals could talk, which species would hate them the most?",
+        "What would their useless, D-list superpower be?",
+        "If they were trapped in a grocery store overnight, which aisle would they build a fort in?",
+        "What is the pettiest hill they are willing to die on?",
+      ];
+
+      const VICTOR_DEATH_PROMPTS = [
+        "When a spirit lingers without breath, is what remains a soul or merely a habit of existence that forgot how to stop?",
+        "Do they experience time as a river, or as a single stagnant moment where death refused to finish its work?",
+        "If they were stitched back into warm flesh by lightning, what part of their haunting would be lost and what horror would be born?",
+        "What separates a true ghost from a memory that has grown too heavy to stay inside the living mind?",
+        "When they stand between the grave and the living, do they mourn the life they lost, or pity those still bound to decay?"
+      ];
+
+      /***********************************************************************
+       * SAFE STORAGE & AUDIO HELPERS
+       ***********************************************************************/
+      const STORAGE_KEY = "folkedex_gbc_state_v22";
+      let memoryFallback = null;
+
+      function readStorage() {
+        try {
+          if (window.localStorage) return window.localStorage.getItem(STORAGE_KEY);
+        } catch (_err) {}
+        return memoryFallback;
+      }
+
+      function writeStorage(val) {
+        memoryFallback = val;
+        try {
+          if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, val);
+        } catch (_err) {}
+      }
+
+      function clearStorage() {
+        memoryFallback = null;
+        try {
+          if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_err) {}
+      }
+
+      function getInitialModeFromURL() {
+        try {
+          const m = (new URLSearchParams(window.location.search).get("mode") || "").toLowerCase();
+          if (m === "haunted" || m === "biased" || m === "victor") return "haunted";
+          if (m === "fair" || m === "true") return "fair";
+        } catch (_err) {}
+        return "fair";
+      }
+
+      const defaultState = {
+        mode: getInitialModeFromURL(),
+        selectedNames: [],
+        usedVictorPrompts: [],
+        entries: [],
+        spinCount: 0,
+        currentResult: null,
+        hauntedShifted: false,
+        muted: false
+      };
+
+      function loadState() {
+        try {
+          const raw = readStorage();
+          if (!raw) return { ...defaultState, selectedNames: [], usedVictorPrompts: [], entries: [] };
+          const parsed = JSON.parse(raw) || {};
+          return {
+            mode: parsed.mode === "haunted" ? "haunted" : "fair",
+            selectedNames: Array.isArray(parsed.selectedNames) ? parsed.selectedNames : [],
+            usedVictorPrompts: Array.isArray(parsed.usedVictorPrompts) ? parsed.usedVictorPrompts : [],
+            entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+            spinCount: Number.isFinite(Number(parsed.spinCount)) ? Number(parsed.spinCount) : 0,
+            currentResult: parsed.currentResult || null,
+            hauntedShifted: Boolean(parsed.hauntedShifted),
+            muted: Boolean(parsed.muted)
+          };
+        } catch (_err) {
+          return { ...defaultState, selectedNames: [], usedVictorPrompts: [], entries: [] };
+        }
+      }
+
+      let state = loadState();
+      let isSpinning = false;
+      let viewingLog = false;
+
+      function saveState() {
+        writeStorage(JSON.stringify(state));
+      }
+
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (state.muted) return null;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function playChiptuneNote(freq, duration, delaySec = 0, volume = 0.04) {
+        if (state.muted) return;
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime + delaySec;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (_err) {}
+      }
+
+      function playTickSound(eerie) {
+        if (eerie) {
+          playChiptuneNote(260, 0.035, 0, 0.03);
+          playChiptuneNote(195, 0.035, 0.015, 0.025);
+        } else {
+          playChiptuneNote(780, 0.03, 0, 0.025);
+        }
+      }
+
+      function playCaughtFanfare() {
+        playChiptuneNote(523.25, 0.08, 0, 0.04);
+        playChiptuneNote(659.25, 0.08, 0.08, 0.04);
+        playChiptuneNote(783.99, 0.08, 0.16, 0.04);
+        playChiptuneNote(1046.50, 0.18, 0.24, 0.045);
+      }
+
+      function playLavenderGhostChime() {
+        playChiptuneNote(440.00, 0.14, 0, 0.045);
+        playChiptuneNote(466.16, 0.14, 0.14, 0.045);
+        playChiptuneNote(311.13, 0.18, 0.28, 0.045);
+        playChiptuneNote(220.00, 0.30, 0.46, 0.05);
+      }
+
+      /***********************************************************************
+       * DOM ELEMENTS
+       ***********************************************************************/
+      const lcdScreen = document.getElementById("lcdScreen");
+      const gbcHeader = document.getElementById("gbcHeader");
+      const elStatusLeft = document.getElementById("statusLeft");
+      const elEntryNum = document.getElementById("entryNum");
+      const btnMuteAudio = document.getElementById("btnMuteAudio");
+
+      const stateIdle = document.getElementById("stateIdle");
+      const stateSpinning = document.getElementById("stateSpinning");
+      const stateResult = document.getElementById("stateResult");
+      const stateComplete = document.getElementById("stateComplete");
+      const stateDexLog = document.getElementById("stateDexLog");
+
+      const idleBanner = document.getElementById("idleBanner");
+      const elStatCaught = document.getElementById("statCaught");
+      const elStatRemaining = document.getElementById("statRemaining");
+      const elScreenRemaining = document.getElementById("screenRemaining");
+      const elLogPillCount = document.getElementById("logPillCount");
+
+      const elRouletteName = document.getElementById("rouletteName");
+      const elProgressBar = document.getElementById("progressBar");
+      const elSpinTickStatus = document.getElementById("spinTickStatus");
+
+      const elResultCategory = document.getElementById("resultCategory");
+      const elResultName = document.getElementById("resultName");
+      const elPromptLabel = document.getElementById("promptLabel");
+      const elResultPrompt = document.getElementById("resultPrompt");
+      const elObservationInput = document.getElementById("observationInput");
+      const btnLogEntry = document.getElementById("btnLogEntry");
+
+      const elVictorDirective = document.getElementById("victorDirective");
+      const elLogFooterReminder = document.getElementById("logFooterReminder");
+      const entriesList = document.getElementById("entriesList");
+      const btnCloseLog = document.getElementById("btnCloseLog");
+
+      const btnToggleLog = document.getElementById("btnToggleLog");
+      const btnScan = document.getElementById("btnScan");
+      const btnScanLabel = document.getElementById("btnScanLabel");
+      const btnToggleSM = document.getElementById("btnToggleSM");
+
+      const stageManagerPanel = document.getElementById("stageManagerPanel");
+      const btnCloseSM = document.getElementById("btnCloseSM");
+      const btnModeFair = document.getElementById("btnModeFair");
+      const btnModeHaunted = document.getElementById("btnModeHaunted");
+      const btnResetSession = document.getElementById("btnResetSession");
+      const elSmSpinDebug = document.getElementById("smSpinDebug");
+
+      const toastBox = document.getElementById("toastBox");
+      const toastText = document.getElementById("toastText");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastBox.classList.remove("opacity-0");
+        toastBox.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.remove("opacity-100");
+          toastBox.classList.add("opacity-0");
+        }, 1800);
+      }
+
+      /***********************************************************************
+       * HELPERS & SELECTION LOGIC
+       ***********************************************************************/
+      function formatEntryNumber(name) {
+        const idx = ALL_CHARACTER_NAMES.indexOf(name);
+        const num = idx >= 0 ? idx + 1 : 999;
+        return "No." + String(num).padStart(3, "0");
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function getRemainingAllEnabled() {
+        return ENABLED_ALL_NAMES.filter((n) => !state.selectedNames.includes(n));
+      }
+
+      function getRemainingStandardEnabled() {
+        return ENABLED_STANDARD_NAMES.filter((n) => !state.selectedNames.includes(n));
+      }
+
+      function getRemainingHauntedEnabled() {
+        return ENABLED_HAUNTED_NAMES.filter((n) => !state.selectedNames.includes(n));
+      }
+
+      function isSessionComplete() {
+        return state.mode === "haunted"
+          ? getRemainingHauntedEnabled().length === 0
+          : getRemainingAllEnabled().length === 0;
+      }
+
+      function getFunPromptFor(name) {
+        return pickRandom(FUN_TIDBIT_PROMPTS).replace(/\{name\}/g, name);
+      }
+
+      function getNextVictorPrompt() {
+        const unused = VICTOR_DEATH_PROMPTS.filter((p) => !state.usedVictorPrompts.includes(p));
+        const chosen = unused.length > 0 ? pickRandom(unused) : pickRandom(VICTOR_DEATH_PROMPTS);
+        if (!state.usedVictorPrompts.includes(chosen)) {
+          state.usedVictorPrompts.push(chosen);
+        }
+        return chosen;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /***********************************************************************
+       * PALETTE & RENDERING
+       ***********************************************************************/
+      function applyPalette(activeFaction) {
+        ALL_FACTION_CLASSES.forEach((cls) => document.body.classList.remove(cls));
+
+        const effectiveFaction = (state.mode === "haunted" && state.hauntedShifted)
+          ? "Haunted"
+          : activeFaction;
+
+        if (state.mode === "haunted" && state.hauntedShifted) {
+          document.body.classList.add("haunted-shift");
+        } else {
+          document.body.classList.remove("haunted-shift");
+        }
+
+        if (effectiveFaction && FACTION_PALETTES[effectiveFaction]) {
+          document.body.classList.add("faction-" + effectiveFaction);
+          gbcHeader.classList.toggle("rainbow-active", effectiveFaction === "Rainbow");
+        } else {
+          gbcHeader.classList.remove("rainbow-active");
+        }
+      }
+
+      function showPanel(panel) {
+        [stateIdle, stateSpinning, stateResult, stateComplete, stateDexLog].forEach((el) => {
+          el.classList.add("hidden");
+        });
+        panel.classList.remove("hidden");
+      }
+
+      function renderEntriesLog() {
+        if (!state.entries.length) {
+          entriesList.innerHTML = '<p class="text-[9px] text-center py-8 opacity-75">NO DATA RECORDED YET.</p>';
+          return;
+        }
+
+        entriesList.innerHTML = state.entries.slice().reverse().map((e) => {
+          const faction = FACTION_MAP[e.name] || e.faction || "Folklore";
+          const pal = FACTION_PALETTES[faction] || FACTION_PALETTES.Folklore;
+          const isRainbow = faction === "Rainbow";
+          const badgeCls = isRainbow ? "px-1.5 py-0.5 text-[7px] font-bold border border-[var(--gbc-ink)] badge-rainbow" : "px-1.5 py-0.5 text-[7px] font-bold border border-[var(--gbc-ink)]";
+          const badgeStyle = isRainbow ? "" : `background-color:${pal.bg};color:${pal.text};`;
+
+          return `
+            <div class="bg-[var(--gbc-surface)] border-[3px] border-[var(--gbc-ink)] p-2.5" style="box-shadow: 2px 2px 0 rgba(0,0,0,0.16);">
+              <div class="flex items-center justify-between text-[9px] font-bold border-b-2 border-[var(--gbc-ink)] pb-1.5 mb-2 gap-2">
+                <span class="truncate">▶ ${escapeHtml(e.name)}</span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="${badgeCls}" style="${badgeStyle}">${pal.label}</span>
+                  <span class="bg-zinc-900 text-white px-1.5 py-0.5 text-[8px]">${escapeHtml(e.number)}</span>
+                </span>
+              </div>
+              <p class="text-[8px] opacity-75 leading-[1.6] mb-2">"${escapeHtml(e.prompt)}"</p>
+              <div class="bg-[var(--gbc-surface-alt)] border-2 border-[var(--gbc-ink)] p-2 text-[9px] leading-[1.6] break-words">
+                ${escapeHtml(e.note)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderResultScreen(result) {
+        showPanel(stateResult);
+        const faction = FACTION_MAP[result.name] || result.faction || "Folklore";
+        const pal = FACTION_PALETTES[faction] || FACTION_PALETTES.Folklore;
+
+        applyPalette(faction);
+        elEntryNum.textContent = result.number;
+        elResultName.textContent = result.name.toUpperCase();
+        elResultPrompt.textContent = result.prompt;
+        elObservationInput.value = "";
+
+        if (result.isVictorPrompt) {
+          elStatusLeft.textContent = "ANOMALY";
+          elResultCategory.textContent = "HAUNTED";
+          elResultCategory.className = "px-1.5 py-0.5 text-[8px] font-bold border-2 border-[var(--gbc-ink)] uppercase";
+          elResultCategory.style.backgroundColor = "#ea580c";
+          elResultCategory.style.color = "#ffffff";
+          elPromptLabel.textContent = "";
+        } else {
+          elStatusLeft.textContent = "CAUGHT!";
+          elResultCategory.textContent = pal.label;
+          if (faction === "Rainbow") {
+            elResultCategory.className = "px-1.5 py-0.5 text-[8px] font-bold border-2 border-[var(--gbc-ink)] uppercase badge-rainbow";
+            elResultCategory.removeAttribute("style");
+          } else {
+            elResultCategory.className = "px-1.5 py-0.5 text-[8px] font-bold border-2 border-[var(--gbc-ink)] uppercase";
+            elResultCategory.style.backgroundColor = pal.bg;
+            elResultCategory.style.color = pal.text;
+          }
+          elPromptLabel.textContent = "POKÉDEX QUERY:";
+        }
+
+        btnScan.disabled = true;
+        btnScanLabel.textContent = "LOG FIRST";
+      }
+
+      function renderCompleteScreen() {
+        showPanel(stateComplete);
+        btnScan.disabled = true;
+        btnScanLabel.textContent = "DONE";
+        elStatusLeft.textContent = "COMPLETE";
+        elEntryNum.textContent = "No.END";
+
+        const titleEl = document.getElementById("completeTitle");
+        const msgEl = document.getElementById("completeMessage");
+        const footEl = document.getElementById("completeFooter");
+
+        if (state.mode === "haunted") {
+          state.hauntedShifted = true;
+          applyPalette("Haunted");
+          elVictorDirective.classList.remove("hidden");
+          titleEl.textContent = "THE WORK IS DONE";
+          msgEl.textContent = "“Thank you for your tireless observations. With these records of the restless dead, the veil between silence and breath grows thinner.”";
+          footEl.textContent = "- V. FRANKENSTEIN";
+        } else {
+          applyPalette(null);
+          elVictorDirective.classList.add("hidden");
+          titleEl.textContent = "POKÉDEX COMPLETE!";
+          msgEl.textContent = "Every folklore specimen has been scanned and registered. Splendid work!";
+          footEl.textContent = "END OF DATA";
+        }
+      }
+
+      function updateUI() {
+        try {
+          const activeFaction = state.currentResult
+            ? (FACTION_MAP[state.currentResult.name] || state.currentResult.faction || "Folklore")
+            : null;
+          applyPalette(activeFaction);
+
+          elStatCaught.textContent = String(state.entries.length);
+          elStatRemaining.textContent = "???";
+          elScreenRemaining.textContent = "LEFT: ???";
+          elLogPillCount.textContent = String(state.entries.length);
+          elSmSpinDebug.textContent = "SPINS: " + state.spinCount;
+          btnMuteAudio.textContent = state.muted ? "SFX:OFF" : "SFX:ON";
+
+          if (state.mode === "fair") {
+            btnModeFair.className = "w-full text-left px-2.5 py-2 border-2 border-zinc-900 font-bold cursor-pointer bg-zinc-900 text-white";
+            btnModeHaunted.className = "w-full text-left px-2.5 py-2 border-2 border-zinc-900 font-bold cursor-pointer bg-white text-zinc-900";
+          } else {
+            btnModeHaunted.className = "w-full text-left px-2.5 py-2 border-2 border-zinc-900 font-bold cursor-pointer bg-orange-600 text-white";
+            btnModeFair.className = "w-full text-left px-2.5 py-2 border-2 border-zinc-900 font-bold cursor-pointer bg-white text-zinc-900";
+          }
+
+          renderEntriesLog();
+          elLogFooterReminder.classList.toggle("hidden", !(state.mode === "haunted" && isSessionComplete()));
+
+          if (isSpinning) return;
+
+          if (viewingLog) {
+            showPanel(stateDexLog);
+            elStatusLeft.textContent = "DEX LOG";
+            return;
+          }
+
+          if (state.currentResult) {
+            renderResultScreen(state.currentResult);
+          } else if (isSessionComplete()) {
+            renderCompleteScreen();
+          } else {
+            showPanel(stateIdle);
+            elStatusLeft.textContent = "FOLK-EDEX";
+            elEntryNum.textContent = "No.---";
+            btnScan.disabled = false;
+            btnScanLabel.textContent = "SCAN";
+          }
+        } catch (err) {
+          showPanel(stateIdle);
+          btnScan.disabled = false;
+          btnScanLabel.textContent = "SCAN";
+          if (window.console && console.error) console.error("FOLK-EDEX error:", err);
+        }
+      }
+
+      /***********************************************************************
+       * SPINNER & ENTRY SUBMISSION
+       ***********************************************************************/
+      function startSpin() {
+        if (isSpinning) return;
+        if (viewingLog) viewingLog = false;
+
+        if (state.currentResult) {
+          showToast("REGISTER CURRENT ENTRY FIRST!");
+          playChiptuneNote(180, 0.08, 0, 0.04);
+          return;
+        }
+
+        if (isSessionComplete()) {
+          renderCompleteScreen();
+          return;
+        }
+
+        const nextSpin = state.spinCount + 1;
+        const isHauntedOverride = state.mode === "haunted" && nextSpin >= 3;
+
+        let targetName = null;
+        if (state.mode === "fair") {
+          const pool = getRemainingAllEnabled();
+          if (!pool.length) return renderCompleteScreen();
+          targetName = pickRandom(pool);
+        } else if (nextSpin <= 2) {
+          const stdPool = getRemainingStandardEnabled();
+          const pool = stdPool.length ? stdPool : getRemainingAllEnabled();
+          if (!pool.length) return renderCompleteScreen();
+          targetName = pickRandom(pool);
+        } else {
+          const hauntedPool = getRemainingHauntedEnabled();
+          if (!hauntedPool.length) return renderCompleteScreen();
+          targetName = pickRandom(hauntedPool);
+        }
+
+        isSpinning = true;
+        ensureAudio();
+        btnScan.disabled = true;
+        btnScanLabel.textContent = "WAIT...";
+        elStatusLeft.textContent = "SEARCHING";
+        elSpinTickStatus.textContent = "SCANNING";
+        elProgressBar.style.width = "0%";
+        showPanel(stateSpinning);
+
+        const visualPool = ALL_CHARACTER_NAMES.filter((c) => !state.selectedNames.includes(c));
+        const cycleList = visualPool.length > 1 ? visualPool : ALL_CHARACTER_NAMES;
+        const totalSteps = 24;
+        let step = 0;
+
+        function stepWheel() {
+          step++;
+          elProgressBar.style.width = Math.min(100, Math.round((step / totalSteps) * 100)) + "%";
+
+          if (isHauntedOverride && step === Math.floor(totalSteps * 0.7)) {
+            lcdScreen.classList.add("missingno-glitch");
+            elSpinTickStatus.textContent = "ERR_0x13";
+            setTimeout(() => lcdScreen.classList.remove("missingno-glitch"), 400);
+          }
+
+          if (step < totalSteps) {
+            const flashName = pickRandom(cycleList);
+            elRouletteName.textContent = flashName.toUpperCase();
+            elEntryNum.textContent = formatEntryNumber(flashName);
+            playTickSound(isHauntedOverride && step > totalSteps * 0.65);
+
+            const ratio = step / totalSteps;
+            setTimeout(stepWheel, 45 + Math.pow(ratio, 2.4) * 210);
+          } else {
+            elRouletteName.textContent = targetName.toUpperCase();
+            elEntryNum.textContent = formatEntryNumber(targetName);
+
+            state.spinCount = nextSpin;
+            state.selectedNames.push(targetName);
+
+            if (isHauntedOverride) {
+              state.hauntedShifted = true;
+              playLavenderGhostChime();
+            } else {
+              playCaughtFanfare();
+            }
+
+            const faction = FACTION_MAP[targetName] || "Folklore";
+            const prompt = isHauntedOverride ? getNextVictorPrompt() : getFunPromptFor(targetName);
+
+            state.currentResult = {
+              number: formatEntryNumber(targetName),
+              name: targetName,
+              faction,
+              prompt,
+              isHaunted: faction === "Haunted",
+              isVictorPrompt: isHauntedOverride
+            };
+
+            saveState();
+            isSpinning = false;
+            updateUI();
+          }
+        }
+
+        stepWheel();
+      }
+
+      function registerObservation() {
+        if (!state.currentResult) return;
+        const note = elObservationInput.value.trim();
+        if (!note) {
+          showToast("WRITE AN ENTRY FIRST!");
+          playChiptuneNote(180, 0.08, 0, 0.04);
+          elObservationInput.focus();
+          return;
+        }
+
+        state.entries.push({
+          number: state.currentResult.number,
+          name: state.currentResult.name,
+          faction: FACTION_MAP[state.currentResult.name] || state.currentResult.faction || "Folklore",
+          prompt: state.currentResult.prompt,
+          note,
+          isHaunted: Boolean(state.currentResult.isHaunted)
+        });
+
+        state.currentResult = null;
+        saveState();
+        playCaughtFanfare();
+        showToast("DATA REGISTERED!");
+        updateUI();
+      }
+
+      /***********************************************************************
+       * EVENT LISTENERS
+       ***********************************************************************/
+      btnScan.addEventListener("click", startSpin);
+      btnLogEntry.addEventListener("click", registerObservation);
+
+      btnToggleLog.addEventListener("click", () => {
+        if (isSpinning) return;
+        viewingLog = !viewingLog;
+        playChiptuneNote(660, 0.04, 0, 0.03);
+        updateUI();
+      });
+
+      btnCloseLog.addEventListener("click", () => {
+        viewingLog = false;
+        playChiptuneNote(440, 0.04, 0, 0.03);
+        updateUI();
+      });
+
+      btnMuteAudio.addEventListener("click", () => {
+        state.muted = !state.muted;
+        saveState();
+        updateUI();
+        showToast(state.muted ? "SOUND OFF" : "SOUND ON");
+      });
+
+      btnToggleSM.addEventListener("click", () => stageManagerPanel.classList.remove("hidden"));
+      btnCloseSM.addEventListener("click", () => stageManagerPanel.classList.add("hidden"));
+      stageManagerPanel.addEventListener("click", (e) => {
+        if (e.target === stageManagerPanel) stageManagerPanel.classList.add("hidden");
+      });
+
+      btnModeFair.addEventListener("click", () => {
+        state.mode = "fair";
+        state.hauntedShifted = false;
+        saveState();
+        updateUI();
+        showToast("MODE: TRUE FOLK-EDEX");
+      });
+
+      btnModeHaunted.addEventListener("click", () => {
+        state.mode = "haunted";
+        state.hauntedShifted = state.spinCount >= 3;
+        saveState();
+        updateUI();
+        showToast("MODE: VICTOR'S ARCHIVE");
+      });
+
+      btnResetSession.addEventListener("click", () => {
+        const keepMode = state.mode;
+        const keepMuted = state.muted;
+        clearStorage();
+        state = {
+          mode: keepMode,
+          muted: keepMuted,
+          selectedNames: [],
+          usedVictorPrompts: [],
+          entries: [],
+          spinCount: 0,
+          currentResult: null,
+          hauntedShifted: false
+        };
+        viewingLog = false;
+        isSpinning = false;
+        saveState();
+        updateUI();
+        showToast("POKÉDEX DATA WIPED!");
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
